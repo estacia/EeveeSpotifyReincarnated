@@ -22,6 +22,11 @@ on:
           - artifacts
           - filebin
           - both
+      altstore_compat:
+        description: "Run AltServer/AltStore compatibility cleanup and validation"
+        default: false
+        required: true
+        type: boolean
 
 env:
   THEOS: ${{ github.workspace }}/theos
@@ -168,6 +173,7 @@ jobs:
           echo "PATCHED_OUT=$PATCHED_OUT" >> $GITHUB_ENV
 
       - name: Drop stale signature data from every binary (AltServer/AltStore crash on it)
+        if: ${{ inputs.altstore_compat }}
         run: |
           mkdir -p "$RUNNER_TEMP/normalized"
           for IPA_PATH in "$OUT_IPA" "$PATCHED_OUT"; do
@@ -177,6 +183,7 @@ jobs:
           done
 
       - name: Verify IPAs are safe for AltServer / AltStore
+        if: ${{ inputs.altstore_compat }}
         run: |
           for IPA_PATH in "$OUT_IPA" "$PATCHED_OUT"; do
             python3 Tools/check-ipa-altsafe.py "$IPA_PATH"
